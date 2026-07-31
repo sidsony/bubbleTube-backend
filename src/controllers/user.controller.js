@@ -98,11 +98,11 @@ const loginUser = asyncHandler(async (req, res) => {
   }
 
   const user = await User.findOne({ $or: [{ email }, { username }] })
-    .then((user) => {
+    .then(async(user) => {
       if (!user) {
         throw new ApiError(404, "User not found");
       }
-      if (user) {
+      if (user)  {
         const isPasswordValid = await user.isPasswordCorrect(password).then((isPasswordValid) => {
           if (!isPasswordValid) {
             throw new ApiError(401, "Invalid password");
@@ -132,9 +132,9 @@ const loginUser = asyncHandler(async (req, res) => {
 
 
 // Method to logout user.
-const logoutUser = asyncHandler((req,res) => {
+const logoutUser = asyncHandler(async (req, res) => {
 
-  User.findByIdAndUpdate(req.user._id, { $set: { refreshToken: undefined } }, { new: true })
+  await User.findByIdAndUpdate(req.user._id, { $set: { refreshToken: undefined } }, { new: true });
 
  const options = {
         httpOnly: true,
@@ -142,7 +142,7 @@ const logoutUser = asyncHandler((req,res) => {
       };
 
 
-      return req.status(200).clearCookie("accessToken",options).clearCookie("refreshToken",options).json(
+      return res.status(200).clearCookie("accessToken",options).clearCookie("refreshToken",options).json(
         new ApiResponse(200, {}, "User logged out successfully")
       )
     

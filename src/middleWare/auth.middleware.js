@@ -1,11 +1,11 @@
-import { asyncHandler } from 'express-async-handler';
-import { ApiError } from '../utils/ApiError';
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/ApiError.js";
 import jwt from "jsonwebtoken";
-import { User } from '../models/user.model.js';
+import { User } from '../model/user.model.js';
 
 
 // Method to check is already logged in or not. If logged in then it will return the user data.
-const verifyJWT = asyncHandler((req, _, next) => {
+export const verifyJWT = asyncHandler(async (req, _, next) => {
 
     try {
 
@@ -17,7 +17,7 @@ const verifyJWT = asyncHandler((req, _, next) => {
 
         const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
 
-        const user = await user.findById(decodedToken?._id).select("-password -refreshToken").then((user) => {
+        const user = await User.findById(decodedToken?._id).select("-password -refreshToken").then((user) => {
             if (!user) {
                 throw new ApiError(401, "Access Denied. Invalid token.");
             }
