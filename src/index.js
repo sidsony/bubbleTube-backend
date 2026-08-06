@@ -1,9 +1,10 @@
+import "dotenv/config";
 import connectToDB from "./db/index.js";
-
 import dotenv from "dotenv";
+
 dotenv.config({
-    path: "./.env",
-});
+    path: './.env'
+})
 
 import {app} from "./app.js";
 
