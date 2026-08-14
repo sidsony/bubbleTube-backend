@@ -267,7 +267,56 @@ const updateUserProfile = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, user, "User profile updated successfully"));
 });
 
-// Log the user registration data
+// Method to update the user's avatar.
+const updateUserAvatar = asyncHandler(async (req,res) => {
+  const avatarLocalPath = req.files?.avatar[0]?.path;
+
+  if(!avatarLocalPath){
+    throw new ApiError(400, "Avatar file is required");
+  }
+
+  const avatar = await uploadOnCloudinary(avatarLocalPath);
+
+  if(!avatar.url){
+    throw new ApiError(400, "Failed to upload avatar to cloudinary");
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    { $set: { avatar: avatar.url } },
+    { new: true }
+  ).select("-password -refreshToken");
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, user, "Avatar updated successfully"));
+});
+
+
+// Method to update the user's cover image.
+const updateUserCoverImage = asyncHandler(async (req,res) => {
+  const coverImageLocalPath = req.files?.coverImage[0]?.path;
+
+  if(!coverImageLocalPath){
+    throw new ApiError(400, "Cover image file is required");
+  }
+
+  const coverImage = await uploadOnCloudinary(coverImageLocalPath);
+
+  if(!coverImage.url){
+    throw new ApiError(400, "Failed to upload cover image to cloudinary");
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    { $set: { coverImage: coverImage.url } },
+    { new: true }
+  ).select("-password -refreshToken");
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, user, "Cover image updated successfully"));
+});
 
 export {
   registerUser,
@@ -277,4 +326,6 @@ export {
   changeCurrentPasswod,
   getCurrentUser,
   updateUserProfile,
+  updateUserAvatar,
+  updateUserCoverImage
 };
